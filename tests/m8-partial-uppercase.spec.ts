@@ -33,8 +33,11 @@ test("M8: partial and uppercase search find the product", async ({ page, request
   const catalogue = new CatalogPage(page);
   await catalogue.open();
 
-  // mid-name substring: PO says anywhere in the name
-  const byMid = await catalogue.search(mid);
+  // mid-name substring: PO says anywhere in the name. The search helper
+  // settles by polling for results or no-results; a substring that matches
+  // nothing leaves it pending, so the outcome is caught and asserted here
+  // rather than surfacing as a helper timeout.
+  const byMid = await catalogue.search(mid).catch(() => "timed out" as const);
   expect(byMid, `mid-name substring "${mid}" should find "${name}"`).toBe("results");
   const midNames = await catalogue.readNames();
   expect(

@@ -260,7 +260,7 @@ Legend: PASS = ran and passed. FAIL (D-n) = failed, defect report n. XFAIL (D-n)
 | M9a API (9 terms) | PASS | `tests/m9a-special-characters.spec.ts`: all terms under 500, no wildcard matches |
 | M9a UI | PASS (by hand) | %%%, a%b, ' in the page: "There are no products found", page intact. Single-character terms do not fire a search (noted) |
 | M9b | PASS (by hand) | Nonsense term shows the no-results message |
-| M10 | FAIL (by hand, D-04 suspected) | UI pagination shows 5 numbered pages; the API says 6 pages, 50 products. The walk collected 45 of 50. Page 6 reachability via the next arrow unconfirmed (environment timeouts); one manual browser check pending |
+| M10 | FAIL (by hand, D-04 confirmed) | The numbered walk collected 45 of 50. From page 5 the next arrow does nothing (clicked twice, grid unchanged). The API's page 6 holds the four Cordless Drills and the Random Orbit Sander, three of them over $100: unreachable through the UI |
 | M11 | PASS | Asserted inside M2, M4, M22: displayed prices equal API prices |
 | M12 | Not run | Deferred to Day 20 morning; hold condition 7 counts it |
 | M13 | PASS | `tests/m7-m13-search-accuracy.spec.ts`: every result contains the term |
