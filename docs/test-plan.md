@@ -46,24 +46,27 @@ The API is the oracle: expected products, counts, prices and categories come fro
 |---|------------|--------|---------------|
 | A1 | Brand is a filter in scope. Rental is out of scope | Assumption | Q1 |
 | A2 | The live site matches release 2.4 | Brief, Assumption | Q2 |
-| A3 | A selected sort applies to every new search | Assumption | Q3 |
+| A3 | A selected sort applies to every new search | Assumption | Q3, unanswered by the PO on Day 19. Stays an assumption; the observed behaviour stays a suspected defect (M1) |
 | A4 | All products show until the slider is moved, including those over $100 | Assumption | Q4 |
-| A5 | Price bounds are inclusive at both ends | Assumption | Q5 |
+| A5 | Price bounds are inclusive at both ends | PO answer (Day 19): yes, both ends | Answered |
 | A6 | Search matches product names only | Docs | Q6 |
 | A7 | Out-of-stock products appear, marked "Out of stock" | Assumption | Q7 |
 | A8 | The search term stays in the box after searching | Assumption | Q8 |
 | A9 | Clearing the search clears only the term | Assumption | Q9 |
-| A10 | An empty or spaces-only search shows the normal product list | Assumption | Q10 |
+| A10 | An empty search shows the full catalogue. Leading and trailing spaces are ignored (the PO confirmed trimming, which I had not asked about) | PO answer (Day 19) | Answered |
 | A11 | The UI count always equals the API total | Brief ("accurate"), Assumption | Q11 |
-| A12 | "Quick" is under 2 seconds. "Easy to understand" is result count shown, active filters visible, one-click reset and a clear empty-state message | Assumption | Q12 |
-| A13 | Search is case-insensitive and matches partial words | Assumption | Not asked, low risk |
-| A14 | Several selections within a group match either one (OR). Different groups combine as AND | Assumption | Q13 |
+| A12 | "Quick" is within about 2 seconds under normal conditions (PO). No-results shows a clear message, never a blank page (PO). The remaining "easy to understand" criteria (count shown, filters visible, one-click reset) stay my assumption | PO answer (Day 19) + Assumption | Half answered |
+| A13 | Search is case-insensitive (PO: capital letters don't matter) and matches any part of the name (PO: anywhere in the name) | PO answer (Day 19) | Answered |
+| A14 | Different groups combine as AND (PO: search, category and price all apply together). OR within a group is still my assumption; the PO did not address multi-select within one group | PO answer (Day 19) + Assumption | Half answered |
 | A15 | The default order is what the API returns with no `sort` | Assumption | Q14 |
 | A16 | Both sort directions work: name A to Z and Z to A, price low to high and high to low | Assumption (brief silent) | Q15 |
-| A17 | Search, filters and sort persist across pagination | Assumption (brief silent) | Q16 |
-| A18 | If min is above max, the page shows a clear message or applies a defined fallback. It does not crash or show a blank page | Assumption | Q17 |
+| A17 | Sort persists across pagination (PO: sort applies to all results, not only the visible page). Search and filter persistence across pages is still my assumption | PO answer (Day 19) + Assumption | Half answered |
+| A18 | If min is above max, the page shows a clear message or applies a defined fallback. It does not crash or show a blank page | Assumption | Q17, unanswered by the PO on Day 19. M5 stays a manual robustness probe |
 | A19 | Requesting a page beyond the last returns an empty result or a clear error, never a server error | Assumption | Not asked, low risk |
-| A20 | Unusual input (a very long search term, special characters, negative or non-numeric prices, a missing `q`) is handled without a server error or a broken page | Assumption | Not asked, low risk |
+| A20 | Special characters are treated as plain text and must never break the page (PO, settled). Very long terms, negative or non-numeric prices and a missing `q` stay my assumption (A22: no maximum length is decided) | PO answer (Day 19) + Assumption | Half answered |
+| A21 | Price ties: the PO did not decide. Sort assertions check non-decreasing or non-increasing prices only, never an exact order among ties | Assumption (PO: not decided) | My judgement |
+| A22 | No maximum search length is decided, so a very long term asserts only "no crash, no broken page", never "must return results" | Assumption (PO: not decided) | My judgement |
+| A23 | Mobile and accessibility are out of scope for this release | PO answer (Day 19): not decided for this release | Answered |
 
 ## 4. Risks
 
@@ -85,10 +88,11 @@ Ranked riskiest first. Rows marked "to verify" are not confirmed on the live sit
 | 10 | State (search, filters, sort) is lost or wrongly kept on pagination | Medium | Medium | Shoppers page through, silently see the unfiltered list, and buy the wrong product or nothing | Apply all three, go to page 2, then re-check match, range and order |
 | 11 | Multi-select brand or category logic is wrong | Medium | Medium | Results could ignore a selection or combine selections incorrectly | Select two brands, then two categories, and check each result belongs to one of them |
 | 12 | A zero-results combination is a dead end | Medium | Medium | The shopper assumes the catalogue has nothing and leaves | Force an empty combination, check the message, and check that reset restores the full list |
-| 13 | Slow response on the combined search, filter and sort query | Low | Medium | Not measured yet. The 2-second target is my proposal (Q12) | Assert API response and first render are under 2 seconds on the combined query, pending the product owner's answer |
+| 13 | Slow response on the combined search, filter and sort query | Low | Medium | Not measured yet. The 2-second target is now PO-backed (about 2 seconds under normal conditions) | Assert API response and first render are under 2 seconds on the combined query |
 | 14 | Clearing the search also clears filters and sort, or clears nothing | Medium | Low | The shopper has to redo their narrowing. Annoying, not damaging | Search, filter and sort, clear the search, then check only the term is cleared |
 | 15 | Out-of-stock products appear as if buyable | Medium | Low | The shopper reaches a failed checkout. Frustration and support load | Find an out-of-stock product through the API and check how the UI shows it |
 | 16 | Search box empties after a search, so the shopper can't edit the term | High | Low | Confirmed live on Day 18 (automation read the box after a search: empty, while the heading showed "Searched for: hammer"). Minor friction: the shopper retypes the term | Search, then assert the term is still in the box |
+| 17 | Special characters break the page, or act as wildcards and match everything | Medium | High | The PO said special characters must never break the page. `%` as a SQL wildcard would match the whole catalogue, defeating search and filters | Search `%`, `'` and mixed-character terms; assert plain-text behaviour and an intact page (M9a) |
 
 ### Project and validity risks
 
@@ -107,27 +111,29 @@ Type: Positive = valid input, expected behaviour. Negative = invalid or no-match
 
 | ID | Risk | Type | Scenario | Steps | Expected result | Source | UI/API | Automate |
 |----|------|------|----------|-------|-----------------|--------|--------|----------|
-| M1 | 1 | Positive | Selected sort applies to a new search | 1. Open catalogue. 2. Sort "Price (Low - High)". 3. Search a term chosen from the API that matches several prices. 4. Do not re-select the sort | Every result matches the term, and prices are in ascending order | A3 (Q3); Brief R5 | UI | Yes (core) |
-| M2 | 2 | Positive | Sort by name and by price, both directions | 1. Open catalogue. 2. Apply name A to Z, name Z to A, price low to high, price high to low. 3. Read names and prices after each | Names in the selected alphabetical order, prices in the selected numeric order | A16 (Q15); Brief R4, R5 | API | Yes (core) |
+| M1 | 1 | Positive | Selected sort applies to a new search | 1. Open catalogue. 2. Sort "Price (Low - High)". 3. Search a term chosen from the API that matches several prices. 4. Do not re-select the sort | Every result matches the term, and prices are non-decreasing (A21: no exact order among ties) | A3 (Q3, unanswered); Brief R5 | UI | Yes (core) |
+| M2 | 2 | Positive | Sort by name and by price, both directions | 1. Open catalogue. 2. Apply name A to Z, name Z to A, price low to high, price high to low. 3. Read names and prices after each | Names in the selected alphabetical order, prices non-decreasing or non-increasing per direction (A21) | A16 (Q15); Brief R4, R5 | API | Yes (core) |
 | M3 | 3 | Positive | Category filter shows the right products | 1. Get a category id from `/categories`. 2. Filter by it in the UI. 3. Get the API result for the same category | UI result set equals the API result set: nothing valid hidden, nothing extra | Brief R2, R6; A11 | Both | Yes (core) |
 | M4 | 4 | Boundary | Products priced exactly at the min and max are included | 1. From the API, find the min and max price of real products in a category. 2. Filter by that range. 3. Compare with the API `between` result | Every displayed price is within the range. Products priced exactly at each bound are present | A5 (Q5); Brief R3 | UI | Yes (core) |
 | M5 | 4 | Negative | Min greater than max (API) | 1. Call the API with an inverted `between` range (bounds from real products). 2. Observe the response. The UI's dual-handle slider cannot express an inverted range, so this is API-only | A defined result: an empty set, a validation error, or the values treated as swapped. No 500, no malformed body | A18 (Q17); A20 | API | Manual (pending Q17) |
 | M6 | 5 | Positive | UI count and pagination agree with the API | 1. Search a term with more than one page of results. 2. Read the UI count and pagination. 3. Get the API total for the same term. 4. Walk to the last page | UI count equals the API total. The last page is reachable and holds the remaining products | A11 (Q11); Brief R6 | Both | Yes (core) |
 | M7 | 6 | Positive | Search finds known products, including punctuation | 1. From the API, take product names, at least one with punctuation. 2. Search each in the UI | Each product appears in its results | Brief R1, R6 | API | Yes (core) |
-| M8 | 6 | Positive | Partial and uppercase search | 1. Take a product name from the API. 2. Search a prefix of it, then the name in capitals | The product appears for both | A13 | UI | Manual |
-| M9 | 8 | Negative | Special characters and no-match search | 1. Search `%`, `'`, then a nonsense term. 2. Observe | A clear no-results message and no error page | Brief R1, R8; A12 | UI | Manual |
+| M8 | 6 | Positive | Partial and uppercase search | 1. Take a product name from the API. 2. Search a substring from the middle of it, a prefix of it, then the name in capitals | The product appears for all three variants | A13 (PO: matches anywhere in the name) | UI | Manual |
+| M9a | 8 | Negative | Special characters are plain text and never break the page | 1. Search `%`, `'`, then a term with several special characters. 2. Observe | Each term is treated as plain text: no results or matching results, and the page never breaks, errors, or returns everything as a wildcard | PO answer (Day 19); A20 | UI | Yes (core) |
+| M9b | 8 | Negative | Nonsense term | 1. Search a nonsense term. 2. Observe | A clear no-results message | Brief R8; A12 | UI | Manual |
 | M10 | 7 | Positive | Untouched catalogue shows everything | 1. Open the catalogue with no search, filter or sort. 2. Read the count and the highest displayed price. 3. Compare with the API | All products show, including any over $100. The count matches the API total | A4 (Q4); A11 | Both | Yes (core) |
 | M11 | 9 | Positive | Displayed prices equal API prices | 1. For each query in M1 to M10, read every displayed price. 2. Match each to the API price for the same product | Displayed price equals the API price everywhere | Brief R6 | Both | Yes, as an assertion inside M1 to M10 |
-| M12 | 2 | Positive | Search, category and price combined | 1. Search a term. 2. Filter by a category. 3. Filter by a price range. 4. Compare with the API for the same combination | Results match the term, category and range at once | Brief R1, R2, R3, R6; A14 | Both | Stretch |
+| M12 | 2 | Positive | Search, category and price combined | 1. Search a term. 2. Filter by a category. 3. Filter by a price range. 4. Compare with the API for the same combination | Results match the term, category and range at once | Brief R1, R2, R3, R6; A14 (PO: all filters apply together) | Both | Yes (core, promoted Day 19) |
 | M13 | 8 | Positive | Every result matches the search | 1. Search a term from the API. 2. Read every result name on every page | Every name contains the term, case-insensitive. No other product appears | Brief R1, R6 | API | Yes (core) |
-| M14 | 6 | Negative | Empty and spaces-only search | 1. Submit an empty search. 2. Submit a search of spaces only. 3. Observe | The normal product list, with no error | A10 (Q10) | UI | Not run (covered by M9, recorded) |
+| M14 | 6 | Negative | Empty and spaces-only search show the full catalogue | 1. Submit an empty search. 2. Submit a search of spaces only. 3. Compare both with the untouched catalogue | Both show the full catalogue, with no error, and the count equals the API total | PO answer (Day 19); A11 | UI | Yes (core) |
 | M15 | 4 | Boundary | Products just outside the bounds are excluded | 1. From the API, find a product priced at the max. 2. Filter with the max set one cent below that price. 3. Repeat for the min, one cent above | The product at the old bound is absent. Every displayed price is within the new range | A5 (Q5); Brief R3 | API | Yes (core) |
 | M16 | 4 | Boundary | Min equals max | 1. Take a price held by at least one product from the API. 2. Filter with min and max both set to it | Only products priced exactly at that value appear | A5 (Q5); Brief R3 | API | Yes (core) |
 | M17 | 6 | Boundary | Single-character search | 1. Search one letter taken from a product name | Every result name contains the letter, and no matching product is missing | A13; Brief R1 | Both | Manual |
 | M18 | 4 | Negative | Invalid price values through the API | 1. Call `GET /products` with `between` set to a negative number, then to non-numeric text | No server error. A validation error or an ignored range | A20 | API | Not run (recorded) |
 | M19 | 5 | Negative | Page beyond the last | 1. Get the last page number from the API total. 2. Request the page after it | An empty result or a clear error. No server error | A19 | API | Not run (recorded) |
-| M20 | 6 | Negative | Search API with no `q` | 1. Call `GET /products/search` without `q` | A validation error, since `q` is required. No server error | Docs (`q` is required); A20 | API | Stretch |
+| M20 | 6 | Negative | Search API with no `q` | 1. Call `GET /products/search` without `q` | A validation error, since `q` is required. No server error | Docs (`q` is required); A20 | API | Manual (one call, run and recorded) |
 | M21 | 6 | Boundary | Very long search term | 1. Search a term of 200 or more characters | No error and no broken page. A clear no-results message | A20 | UI | Not run (recorded) |
+| M22 | 6 | Boundary | Leading and trailing spaces are trimmed | 1. Search `  <term>  ` (padded). 2. Compare with the results for `<term>` | Identical results, and the count equals the unpadded search count | PO answer (Day 19): spaces at the start or end are ignored | UI | Yes (core) |
 
 ### Should test
 
@@ -206,10 +212,11 @@ I recommend hold if any one of these is true:
 1. A must-test scenario for a High-impact risk (3, 4, 5, 6, 7, 8, 9) fails with wrong products. That is M3, M4, M6, M7, M8, M10, M11, M13, M15, M16 or M17.
 2. Search, category and price combined (M12) returns wrong products on a common case.
 3. The UI count or pagination disagrees with the API total (M6), or the last page can't be reached.
-4. The price filter hides or shows the wrong products at the bounds (M4, M15, M16), unless the product owner's answer to Q5 says the bounds are not inclusive and the results match that answer.
+4. The price filter hides or shows the wrong products at the bounds (M4, M15, M16). The bounds are inclusive by the PO's answer, so there is no longer any condition on this.
 5. An API request in M18, M19 or M20 returns a server error. This is a hold only if the same call is reachable from the UI. Otherwise it is a known risk.
 6. Wrong order (M1, M2) happens in every search with a sort selected and re-selecting the sort does not fix it.
 7. More than three must-test scenarios are not run.
+8. A special-character search breaks the page or returns the entire catalogue as if the term were a wildcard (M9a fails, risk 17).
 
 ### Ship with known risks
 
@@ -234,4 +241,4 @@ I recommend ship only if all of these are true:
 
 ### What can change the answer
 
-Product owner answers can overturn a result. A contradiction of A3, A5, A11 or A14 can turn a passing scenario into a defect. Tomorrow morning I check each against Q3, Q5, Q11 and Q13, and I update this section if the answer changes anything.
+After the Day 19 answers, the still-open questions are Q2 (release match), Q3 (sort on a new search), Q11 (count equals total) and the OR half of Q13 (multi-select within a group). A late answer to any of them can overturn a result: Q3 turns M1's outcome into a defect or a pass, Q11 turns M6's, the OR rule turns S2's. A5, A10, A13 and the AND half of A14 are settled by the PO and no longer open.

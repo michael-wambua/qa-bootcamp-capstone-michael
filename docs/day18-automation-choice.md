@@ -2,15 +2,19 @@
 
 I chose cases that are repeatable, stable and worth protecting, and that I can finish well in one day, not what looks impressive. Every expected value comes from the API at test time, never from fixed data (P2). Scenario IDs are from `docs/test-plan.md`.
 
-## The cut line
+## The cut line (Day 19 final)
 
-**Core, must finish:** items 1 to 8 below (M1, M3, M4, M15, M16, M7, M13, M6, M10, M2).
-**Stretch, only if the core is done and stable:** M12 (combined, UI) and M20 (search API without `q`).
-Everything below the line is run manually on Thursday or Friday and recorded, if the day runs short or the stretch does not fit.
+**Core, must finish:** the eleven steps in `docs/day19-po-answers.md`, riskiest first (M1, M2, M12, M9a, M3, M4, M15, M16, M6, M10, M14, M7, M13, M8, M22, and M11 as an assertion inside them).
+**Manual, run and recorded:** M5, M9b, M17, M20 (one API call without `q`), C1. There is no stretch: everything else is either in the core, manual, or recorded as not run.
+Everything below the line is run manually on Thursday or Friday and recorded, if the day runs short.
 
-M3 sits in the core and M20 in the stretch because risk 3 (a filter hiding products) is High-impact and had no core case, while M20 is a small negative check that costs three lines whenever it fits.
+M12 was promoted on Day 19: the PO confirmed the AND rule. M9a, M14 and M22 are new or promoted from the Day 19 answers. M20 is a manual run, not stretch: as a must-test scenario, skipping it would make a fourth not-run and fire Hold 7. The not-run set is exactly three (M18, M19, M21).
 
 ## What I will automate
+
+> **Superseded on Day 19.** The table below was the Day 18 selection. The final Day 19 order, with M12, M9a, M14, M22 and M8 promoted or added after the PO's answers, lives in `docs/day19-po-answers.md`. Kept here for the record of what changed.
+
+### Day 18 selection (record)
 
 | # | Scenario | Layer | Risk | Why I chose it |
 |---|----------|-------|------|----------------|
@@ -43,39 +47,15 @@ Every automated scenario also asserts M11 (displayed price equals API price) whe
 
 Also left out, lower down: M8 and M17 (A13 is low risk, one manual check each), M18 and M19 (recorded as not run unless time appears), S3 (waits on Q9/Q12), S4 (timing is flaky in a shared environment; one manual measurement), S2, S5, S6, S7, C1 (should-test and manual, run by hand if time allows). M12 is stretch-automated, or run manually (see the reconciliation).
 
-## Reconciliation with the release criteria
+## Reconciliation with the release criteria (Day 19 update)
 
-Hold condition 7 in the test plan counts "not run" must-test scenarios: more than three means hold. Manual runs count as runs, so the condition only bites if a scenario is skipped entirely.
-
-The unautomated must-test cases are M5, M8, M9, M12, M14, M17, M18, M19, M21 (nine, once M3 and M20 join the build). That is nine manual probes alongside the eight-case build. That is too many for one day.
-
-**Decision:** cut the manual list to the five that matter most. The other four are recorded as not run, with the reason. Five manual runs plus eight automated cases fits one day; nine does not.
-
-Manual runs scheduled for Thursday or Friday (five):
-
-| Scenario | Why these five |
-|----------|----------------|
-| M5 | Depends on Q17; run once it is answered |
-| M8, M17 | The only UI checks for case-insensitivity and partial match |
-| M9 | A quick empty-state check the automated suite doesn't cover |
-| M12 | The combined path; run manually if the stretch doesn't fit |
-
-Recorded as not run, with reason (four):
-
-| Scenario | Reason |
-|----------|--------|
-| M14 | M9 covers the same empty-state path; redundant |
-| M18 | Invalid price values; lower priority than M5 and M15/M16 |
-| M19 | Page beyond the last; lowest priority in the negative set |
-| M21 | The weakest must-test case; a 200-character term is a vanishingly rare input |
-
-Four "not run" is within the hold threshold of three, by one. If any of the five manual runs also becomes "not run", the hold condition is triggered. That is the right pressure to keep the manual list from slipping.
+Manual runs count as runs. After the Day 19 promotions (M14 and M22 automated, M9a automated, M9b split out), the manual set is three: M5 (Q17 unanswered), M9b, M17. The recorded not-run set is exactly three: M18, M19, M21. Three not-run sits one inside the hold threshold of "more than three". If any manual run slips to not-run, the hold condition fires.
 
 ## Day 19 decisions
 
-- M5 joins the build if the PO answers Q17.
-- M12 and M20 join if the core is done and stable.
-- Anything else left manual is recorded, not silently dropped.
+- M12 is promoted to core: the PO confirmed the AND rule on Day 19.
+- M20 is a manual run, not stretch, so the not-run count stays at three.
+- M5 stays manual: Q17 was not answered.
 
 ## AI log
 
