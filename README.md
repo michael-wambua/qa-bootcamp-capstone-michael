@@ -33,7 +33,7 @@ All expected values come from the live API at test time. No product id, count or
 
 The following scenarios are not automated and are listed as not run or manual in `docs/test-plan.md`:
 
-- **M3** (category filter equals the API set), **M6** (UI count vs API total), **M12** (combined search, category and price) — deferred, not run
+- **M3** (category filter equals the API set), **M6** (UI count vs API total), **M12** (combined search, category and price) — not run, out of time. These are untested risks in the release recommendation: a category filter hiding products (risk 3, Medium/High), a UI count disagreeing with the API (risk 5, Medium/High), and the combined search+filter+sort path (risk 2, High/Medium)
 - **M10** (untouched catalogue walk) — observed by hand; the automated spec was removed because the numbered-button walk cannot detect a page the UI does not offer
 - **M5, M9b, M17, M20** — run by hand, results recorded in `docs/test-plan.md` section 8
 - **S1–S7, C1** — should-test and manual checks, C1 run by hand
