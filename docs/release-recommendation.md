@@ -2,97 +2,99 @@
 
 **Recommendation: Hold.**
 
-The recommendation rests on the live site standing in for the release (assumption A2, Q2 unanswered). If the product owner cannot confirm the live site matches release 2.4, the hold applies regardless of these findings.
+This recommendation applies to the live site at https://practicesoftwaretesting.com, which stands in for the release (assumption A2, Q2 unanswered by the PO). If the PO cannot confirm the live site matches release 2.4, the hold applies regardless of these findings and the recommendation is conditional on that confirmation.
 
 ---
 
 ## Hold criteria met
 
-The recommendation is Hold because three of the eight Hold conditions from `docs/test-plan.md` are met simultaneously.
+Three of the eight Hold conditions in `docs/test-plan.md` section 7 are met.
 
-**Hold condition 1:** a must-test scenario for a High-impact risk fails with wrong products.
+### Condition 1: a must-test scenario for a High-impact risk fails with wrong products
 
-- **M7 fails (DEFECT-02).** Search misses products whose names contain the term. Searching "hammer" does not return "Sledgehammer". Searching the full name "Tape Measure 7.5m" returns zero results. This contradicts the PO's Day 19 answer: "matches anywhere in the name." Evidence: `tests/m7-m13-search-accuracy.spec.ts` (marked `test.fail()`), reproduced on every run. A product that cannot be found cannot be bought.
+**M7 fails: search misses products whose names contain the term (DEFECT-02).**
 
-**Hold condition 2:** search, category and price combined (M12) returns wrong products.
+Searching "hammer" does not return "Sledgehammer". Searching the full name "Tape Measure 7.5m" returns zero results. The PO's Day 19 answer was explicit: "Does search match part of a name? Yes, anywhere in the name." This failure contradicts a product-owner answer, not an assumption.
 
-- **M12 was not run.** Per the plan's terms, a not-run scenario counts as untested, not as passed. The combined path is risk 2 (High likelihood, Medium impact) and uses the same sort code path as the confirmed DEFECT-01. I cannot say the combined path is correct.
+Evidence:
+- `tests/m7-m13-search-accuracy.spec.ts` — marked `test.fail()`, reproduced on every run: https://github.com/michael-wambua/qa-bootcamp-capstone-michael/blob/main/tests/m7-m13-search-accuracy.spec.ts
+- `tests/m8-partial-uppercase.spec.ts` — mid-name substring "on P" does not find "Combination Pliers": https://github.com/michael-wambua/qa-bootcamp-capstone-michael/blob/main/tests/m8-partial-uppercase.spec.ts
+- `docs/defects.md` — DEFECT-02 section: https://github.com/michael-wambua/qa-bootcamp-capstone-michael/blob/main/docs/defects.md
+- CI run (all 23 tests, expected failures confirmed): https://github.com/michael-wambua/qa-bootcamp-capstone-michael/actions
 
-**Hold condition 7:** more than three must-test scenarios are not run.
+A product that cannot be found by a term in its own name cannot be bought through search. This is a High-impact risk (risk 6 in the plan).
 
-- Six scenarios were not run: M3, M6, M12 (out of time) and M18, M19, M21 (by decision). That is six, three above the threshold of three. This alone triggers a hold.
+### Condition 7: more than three must-test scenarios are not run
 
----
+Six scenarios were not run: M3, M6 and M12 (out of time, not completed in sprint) and M18, M19 and M21 (by decision). That is six, three above the threshold of three.
 
-## What was tested and what passed
+Evidence: `docs/test-plan.md` section 8, results table: https://github.com/michael-wambua/qa-bootcamp-capstone-michael/blob/main/docs/test-plan.md
 
-The price-filter accuracy, sort behaviour, and search-accuracy assertions were the core of the testing.
-
-| Area | Scenarios | Result |
-|------|-----------|--------|
-| Sort all four directions, all pages | M2 | Pass |
-| Price filter bounds (inclusive, one cent outside, min=max) | M4, M15, M16 | Pass |
-| Special-character search (9 terms, API) | M9a | Pass |
-| Every result matches the search term | M13 | Pass |
-| Padded search term equals unpadded | M22 | Pass |
-| Inverted price range | M5 | Pass (by hand) |
-| Single-character search | M17 | Pass (by hand) |
+The not-run count means I cannot give a full picture of whether the feature is correct. M3 (category filter), M6 (UI count vs API total) and M12 (combined path) each cover a Medium/High risk. Even if all six ran and passed, Condition 1 (DEFECT-02) would still require a fix before shipping.
 
 ---
 
-## Confirmed defects
+## What passed
 
-| ID | Title | Severity | Hold condition |
-|----|-------|----------|----------------|
-| DEFECT-02 | Search misses products whose names contain the term | High | 1 (wrong products) |
-| DEFECT-01 | Sort not re-applied after a new search | Medium | 6 (but workaround exists) |
-| DEFECT-03 | Spaces-only search shows "no products found" | Medium | — |
-| DEFECT-04 | Pagination missing page 6 (observed Day 19, not reproducible later same day) | Was High, unresolved | — |
-| DEFECT-05 | Missing `q` returns 200 instead of a validation error | Low | — |
-| DEFECT-06 | Search box empties after a search | Low | — |
+The price-filter accuracy, sort order, and search-precision assertions all held.
 
-**Hold condition 6 (wrong order) is not independently met:** DEFECT-01 produces wrong order, but re-selecting the sort fixes it, so the workaround exists. This would be "ship with known risks" on its own. It becomes part of the hold because conditions 1 and 7 are also met.
+| Area | Scenarios | Evidence |
+|------|-----------|----------|
+| Sort all four directions, all pages (API) | M2, 12 of 12 runs | `tests/m2-sort-both-directions.spec.ts` |
+| Price filter bounds (inclusive, one cent outside, min=max) | M4, M15, M16 | `tests/m4-price-bounds.spec.ts` |
+| Special-character search: not wildcards, no crash (9 terms) | M9a | `tests/m9a-special-characters.spec.ts` |
+| Every search result contains the search term | M13 | `tests/m7-m13-search-accuracy.spec.ts` |
+| Padded search term equals unpadded | M22 | `tests/m22-padded-term.spec.ts` |
+| Inverted price range: safe fallback, no crash | M5 (by hand) | `docs/test-plan.md` section 8 |
+| Single-character search: all results match | M17 (by hand) | `docs/test-plan.md` section 8 |
+
+All automated test files linked above: https://github.com/michael-wambua/qa-bootcamp-capstone-michael/tree/main/tests
+
+---
+
+## All confirmed defects
+
+| ID | Title | Severity | Triggers hold | Evidence |
+|----|-------|----------|---------------|----------|
+| DEFECT-02 | Search misses products whose names contain the term | High | Yes, condition 1 | `docs/defects.md`, `tests/m7-m13-search-accuracy.spec.ts` |
+| DEFECT-01 | Sort not re-applied after a new search | Medium | No, workaround exists | `docs/defects.md`, `tests/m1-sort-applies-to-new-search.spec.ts` |
+| DEFECT-03 | Spaces-only search shows "no products found" | Medium | No | `docs/defects.md`, `tests/m14-empty-search.spec.ts` |
+| DEFECT-04 | Pagination showed 5 of 6 pages on Day 19; five products unreachable | Was High, not reproducible | Was yes, now unclear | `docs/defects.md`, `docs/evidence/d04-pagination-current.png` |
+| DEFECT-05 | Missing `q` returns 200, not a validation error | Low | No | `docs/defects.md` |
+| DEFECT-06 | Search box empties after a search | Low | No | `docs/defects.md`, `docs/evidence/c1-empty-search-box.png` |
+
+**On DEFECT-01:** wrong order, but re-selecting the sort fixes it. Under the plan's criteria this would be "ship with known risks" on its own. It sits inside the hold because conditions 1 and 7 are also met.
+
+**On DEFECT-04:** the pagination defect appeared and disappeared on Day 19 within hours. The cause is unknown. The current site shows six page buttons and all pages reachable, but the brief's warning that the catalogue changes during the week means this cannot be treated as fixed.
 
 ---
 
 ## What was not tested
 
-| Scenario | Risk | Impact | Why not run |
-|----------|------|--------|-------------|
-| M3: category filter equals the API set | 3 | Medium/High | Out of time |
-| M6: UI count and pagination agree with the API | 5 | Medium/High | Out of time |
-| M12: search + category + price combined | 2 | High/Medium | Out of time |
-| S1-S7: should-test scenarios | 10–15 | Medium | Not reached |
-| M18, M19, M21 | 4, 5, 6 | Medium | By decision |
+| Scenario | Risk | Why not run | Business risk if shipped |
+|----------|------|-------------|--------------------------|
+| M3: category filter equals the API result set | 3 (Medium/High) | Out of time | A filter could hide products silently: lost sales with no visible error |
+| M6: UI count and pagination agree with the API | 5 (Medium/High) | Out of time | Shoppers believe they have seen everything when products are on unreachable pages |
+| M12: search, category and price combined | 2 (High/Medium) | Out of time | The main shopper path untested; shares code with the confirmed sort defect |
+| S1–S7, C1 | 10–16 | Not reached | State lost on pagination, multi-select behaviour, zero-results recovery: all unknown |
+| M18, M19, M21 | 4, 5, 6 | By decision | Edge cases; API robustness partially covered by M9a and M5 |
 
-M3, M6 and M12 are the three scenarios most likely to change this recommendation. They cover risks 2, 3 and 5. All are Medium or High impact. The hold on condition 7 would lift if they ran and passed, but condition 1 (DEFECT-02) would still require a fix before shipping.
+One browser tested (desktop Chromium). No mobile. No load test. Accessibility covered through four visible criteria only.
 
 ---
 
 ## What would change the recommendation
 
-**From Hold to Ship with known risks:**
+**From Hold to Ship with known risks — three things required:**
 
-1. DEFECT-02 is fixed and M7, M8 pass against the fix.
-2. M3, M6 and M12 are run and pass.
-3. The PO confirms the live site matches release 2.4 (Q2), or the recommendation is stated as conditional.
+1. **Fix DEFECT-02** and run M7 and M8 against the fix until they pass.
+2. **Run M3, M6 and M12.** All three must pass. This clears condition 7 and covers the three highest-risk untested paths.
+3. **Confirm Q2.** The PO confirms the live site matches release 2.4, or the recommendation is stated as conditional on that match.
 
-If those three conditions hold and the only remaining failures are DEFECT-01 (wrong order, workaround: re-select sort), DEFECT-03 (spaces-only), DEFECT-05 and DEFECT-06, the recommendation becomes Ship with known risks, with each failure documented and the team accepting the residual.
+If all three are met and the only remaining failures are DEFECT-01 (workaround: re-select sort), DEFECT-03 (spaces-only edge case), DEFECT-05 and DEFECT-06, the recommendation becomes Ship with known risks, with each failure named, a workaround or acceptance documented for each, and the gaps (one browser, no mobile, no load) stated clearly.
 
-**From Ship with known risks to Ship:**
+**From Ship with known risks to Ship — additionally required:**
 
-Additionally, DEFECT-01 is fixed and M1 passes; S1 and S3 run and pass; no new High-impact defect is found.
-
----
-
-## Gaps that remain regardless
-
-- One browser tested (desktop Chromium). No mobile, no cross-browser.
-- No load or timing measurement beyond the hand-run M5 check.
-- Accessibility covered only through the four visible criteria in A12. No screen-reader test.
-- DEFECT-04 (pagination missing a page) appeared and disappeared on Day 19 within hours of each other, without a known fix. The underlying cause is unknown.
-- Q2 (live site matches release 2.4) was never answered. Every result in this recommendation applies to the live site. Its correspondence with the actual release candidate is unconfirmed.
-
----
-
-*Draft. To be completed in part 2.*
+- Fix DEFECT-01 and M1 passes.
+- Run S1 (state across pagination) and S3 (zero-results recovery); both pass.
+- No new High-impact defect found.
