@@ -251,10 +251,10 @@ Legend: PASS = ran and passed. FAIL (D-n) = failed, defect report n. XFAIL (D-n)
 |----------|--------|----------|
 | M1 | XFAIL (D-01) | `tests/m1-sort-applies-to-new-search.spec.ts`, 3 runs + Day 18 observation. API sorts correctly (M2), so the defect is the UI not re-applying the sort after a search |
 | M2 (4 tests) | PASS | `tests/m2-sort-both-directions.spec.ts`, 12 of 12 across `--repeat-each=3` |
-| M3 | Not run | Deferred to Day 20 morning; hold condition 7 counts it |
+| M3 | Not run | Not completed in sprint (out of time); hold condition 7 counts it |
 | M4, M15, M16 | PASS | `tests/m4-price-bounds.spec.ts`, 3 of 3. Bounds PO-backed (inclusive) |
 | M5 | PASS (by hand) | `between=price,50,10` returns 200 with an empty set: a defined fallback, no crash (A18) |
-| M6 | Not run | Deferred to Day 20 morning; hold condition 7 counts it |
+| M6 | Not run | Not completed in sprint (out of time); hold condition 7 counts it |
 | M7 | XFAIL (D-02) | `tests/m7-m13-search-accuracy.spec.ts`: full-name search for "Tape Measure 7.5m" returns 0 |
 | M8 | XFAIL (D-02) | `tests/m8-partial-uppercase.spec.ts`: mid-name substring matches nothing; prefix and uppercase variants pass |
 | M9a API (9 terms) | PASS | `tests/m9a-special-characters.spec.ts`: all terms under 500, no wildcard matches |
@@ -262,7 +262,7 @@ Legend: PASS = ran and passed. FAIL (D-n) = failed, defect report n. XFAIL (D-n)
 | M9b | PASS (by hand) | Nonsense term shows the no-results message |
 | M10 | FAIL (by hand, D-04, no longer reproducible) | The numbered walk collected 45 of 50 on Day 19: the UI showed buttons 1 to 5, the next arrow from page 5 did nothing. Later on Day 19 the catalogue changed (total 51, all six page buttons visible, page 6 reachable with an injected test product). DEFECT-04 is recorded with both states; it no longer reproduces on the live site |
 | M11 | PASS | Asserted inside M2, M4, M22: displayed prices equal API prices |
-| M12 | Not run | Deferred to Day 20 morning; hold condition 7 counts it |
+| M12 | Not run | Not completed in sprint (out of time); hold condition 7 counts it |
 | M13 | PASS | `tests/m7-m13-search-accuracy.spec.ts`: every result contains the term |
 | M14 | XFAIL (D-03) | `tests/m14-empty-search.spec.ts`: spaces-only search shows "no products found" instead of the full catalogue |
 | M17 | PASS (by hand) | Single letter "s": 41 of 41 result names contain "s" |
