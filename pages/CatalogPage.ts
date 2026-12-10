@@ -39,10 +39,12 @@ export class CatalogPage {
     );
   }
 
-  async search(term: string) {
+  async search(term: string): Promise<"results" | "none"> {
     // wait for the search call itself, then for the grid to show a matching
-    // product. The heading updates BEFORE the grid re-renders, so waiting on
-    // the heading alone reads the stale grid (found on Day 19, M1).
+    // product OR the no-results message. The heading updates BEFORE the grid
+    // re-renders, so waiting on the heading alone reads the stale grid
+    // (found on Day 19, M1). The search request is a QUERY method, so the
+    // wait matches on URL, not method.
     const searchResponse = this.page.waitForResponse(
       (r) => r.url().includes("/products/search"),
       { timeout: 15000 },
@@ -50,7 +52,68 @@ export class CatalogPage {
     await this.searchInput.fill(term);
     await this.searchButton.click();
     await searchResponse;
-    await expect(this.names.first()).toContainText(term, { ignoreCase: true, timeout: 10000 });
+    const holder: { state: "results" | "none" | "pending" } = { state: "pending" };
+    await expect(async () => {
+      holder.state = await this.searchState(term);
+      expect(["results", "none"]).toContain(holder.state);
+    }).toPass({ timeout: 10000 });
+    return holder.state as "results" | "none";
+  }
+
+  private async searchState(term: string): Promise<"results" | "none" | "pending"> {
+    if ((await this.page.getByText(/no products found/i).count()) > 0) {
+      return "none";
+    }
+    const first = await this.names.first().textContent().catch(() => null);
+    if (first && first.toLowerCase().includes(term.trim().toLowerCase())) {
+      return "results";
+    }
+    return "pending";
+  }
+
+  async noResultsVisible(): Promise<boolean> {
+    return (await this.page.getByText(/no products found/i).count()) > 0;
+  }
+
+  async gridCount(): Promise<number> {
+    return this.names.count();
+  }
+
+  private paginationNext(): Locator {
+    return this.page.locator('[data-test="pagination-next"]');
+  }
+
+  /**
+   * Walk every page of results by clicking the numbered page buttons,
+   * returning all names and prices. Settles on the grid actually changing
+   * (first product name differs), never on a timer or a network event,
+   * because the pagination request is a custom QUERY method and the
+   * next-button state is unreliable on the last page.
+   */
+  async walkAllPages(): Promise<{ names: string[]; prices: number[]; pages: number }> {
+    const names: string[] = [];
+    const prices: number[] = [];
+    const pageButtons = this.page.locator(".pagination button").filter({ hasText: /^\d+$/ });
+    const pageCount = await pageButtons.count();
+    expect(pageCount, "the catalogue should have numbered page buttons").toBeGreaterThan(0);
+
+    for (let pageIndex = 1; pageIndex <= pageCount; pageIndex++) {
+      if (pageIndex > 1) {
+        const firstNameBefore = (await this.readNames())[0];
+        await pageButtons.nth(pageIndex - 1).click();
+        if (pageCount > 1) {
+          // the grid re-renders when the page changes
+          await expect(async () => {
+            const firstNameAfter = (await this.readNames())[0];
+            expect(firstNameAfter).not.toBe(firstNameBefore);
+          }).toPass({ timeout: 10000 });
+        }
+      }
+      await expect(this.names.first()).toBeVisible();
+      names.push(...(await this.readNames()));
+      prices.push(...(await this.readPrices()));
+    }
+    return { names, prices, pages: pageCount };
   }
 
   async readNames(): Promise<string[]> {

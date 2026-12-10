@@ -242,3 +242,33 @@ I recommend ship only if all of these are true:
 ### What can change the answer
 
 After the Day 19 answers, the still-open questions are Q2 (release match), Q3 (sort on a new search), Q11 (count equals total) and the OR half of Q13 (multi-select within a group). A late answer to any of them can overturn a result: Q3 turns M1's outcome into a defect or a pass, Q11 turns M6's, the OR rule turns S2's. A5, A10, A13 and the AND half of A14 are settled by the PO and no longer open.
+
+## 8. Results (Day 19)
+
+Legend: PASS = ran and passed. FAIL (D-n) = failed, defect report n. XFAIL (D-n) = failed as expected against defect n, test automated and marked `test.fail()`. Not run = recorded with its reason.
+
+| Scenario | Result | Evidence |
+|----------|--------|----------|
+| M1 | XFAIL (D-01) | `tests/m1-sort-applies-to-new-search.spec.ts`, 3 runs + Day 18 observation. API sorts correctly (M2), so the defect is the UI not re-applying the sort after a search |
+| M2 (4 tests) | PASS | `tests/m2-sort-both-directions.spec.ts`, 12 of 12 across `--repeat-each=3` |
+| M3 | Not run | Deferred to Day 20 morning; hold condition 7 counts it |
+| M4, M15, M16 | PASS | `tests/m4-price-bounds.spec.ts`, 3 of 3. Bounds PO-backed (inclusive) |
+| M5 | PASS (by hand) | `between=price,50,10` returns 200 with an empty set: a defined fallback, no crash (A18) |
+| M6 | Not run | Deferred to Day 20 morning; hold condition 7 counts it |
+| M7 | XFAIL (D-02) | `tests/m7-m13-search-accuracy.spec.ts`: full-name search for "Tape Measure 7.5m" returns 0 |
+| M8 | XFAIL (D-02) | `tests/m8-partial-uppercase.spec.ts`: mid-name substring matches nothing; prefix and uppercase variants pass |
+| M9a API (9 terms) | PASS | `tests/m9a-special-characters.spec.ts`: all terms under 500, no wildcard matches |
+| M9a UI | PASS (by hand) | %%%, a%b, ' in the page: "There are no products found", page intact. Single-character terms do not fire a search (noted) |
+| M9b | PASS (by hand) | Nonsense term shows the no-results message |
+| M10 | FAIL (by hand, D-04 suspected) | UI pagination shows 5 numbered pages; the API says 6 pages, 50 products. The walk collected 45 of 50. Page 6 reachability via the next arrow unconfirmed (environment timeouts); one manual browser check pending |
+| M11 | PASS | Asserted inside M2, M4, M22: displayed prices equal API prices |
+| M12 | Not run | Deferred to Day 20 morning; hold condition 7 counts it |
+| M13 | PASS | `tests/m7-m13-search-accuracy.spec.ts`: every result contains the term |
+| M14 | XFAIL (D-03) | `tests/m14-empty-search.spec.ts`: spaces-only search shows "no products found" instead of the full catalogue |
+| M17 | PASS (by hand) | Single letter "s": 41 of 41 result names contain "s" |
+| M20 | FAIL (by hand) | No `q`: 200 with an empty set, not a validation error, though the docs say `q` is required. No server error, so the robustness half holds |
+| M22 | PASS | `tests/m22-padded-term.spec.ts`: padded term returns the same results as unpadded |
+| M18, M19, M21 | Not run | By decision (automation choice, Day 18): three, at the hold threshold |
+| S1-S7, C1 | C1 FAIL (by hand) | The search box is empty after a search while the heading shows the term (A8, Q8, risk 16). S1-S7 not run |
+
+**Not-run count: M3, M6, M12 (deferred to Day 20 morning) plus M18, M19, M21 (by decision) = six.** Hold condition 7 fires at more than three, so the release recommendation is **hold** unless M3, M6 and M12 run on Day 20 morning. That is the first task tomorrow, before anything else.

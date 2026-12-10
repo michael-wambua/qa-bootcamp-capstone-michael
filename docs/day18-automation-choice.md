@@ -56,6 +56,7 @@ Manual runs count as runs. After the Day 19 promotions (M14 and M22 automated, M
 - M12 is promoted to core: the PO confirmed the AND rule on Day 19.
 - M20 is a manual run, not stretch, so the not-run count stays at three.
 - M5 stays manual: Q17 was not answered.
+- **Day 19 evening update:** built and in main: M1, M2, M4, M15, M16, M9a (API), M7, M13, M8, M14, M22. M3, M6 and M12 deferred to Day 20 morning: the 15:30 stop arrived with the environment flaky and M10's pagination finding needing a manual check. Not-run count is six (M3, M6, M12, M18, M19, M21), so hold condition 7 fires unless the three deferred scenarios run on Day 20 morning, before anything else.
 
 ## AI log
 
