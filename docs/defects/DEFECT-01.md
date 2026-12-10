@@ -33,4 +33,5 @@ Re-selecting the sort after the search restores the correct order: $11.14, $11.4
 ## Notes
 
 - The failure is not the search itself: names match, and the count agrees with the API. Only the order is wrong.
+- **The API is not the cause.** The API sorts correctly across all pages, but in M1 the UI shows prices out of order after a new search with a sort selected. So DEFECT-01 sits in the UI, not the API. Evidence: M2 (`tests/m2-sort-both-directions.spec.ts`) checks `GET /products` sorted by `name,asc`, `name,desc`, `price,asc` and `price,desc` across every page: 12 of 12 runs pass, with unique ids and counts equal to the API total.
 - Possibly the same root cause as risk 2 (the combined path), since search + filter + sort shares this code. M12's result will confirm or separate them.
