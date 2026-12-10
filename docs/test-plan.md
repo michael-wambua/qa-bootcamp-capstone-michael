@@ -260,7 +260,7 @@ Legend: PASS = ran and passed. FAIL (D-n) = failed, defect report n. XFAIL (D-n)
 | M9a API (9 terms) | PASS | `tests/m9a-special-characters.spec.ts`: all terms under 500, no wildcard matches |
 | M9a UI | PASS (by hand) | %%%, a%b, ' in the page: "There are no products found", page intact. Single-character terms do not fire a search (noted) |
 | M9b | PASS (by hand) | Nonsense term shows the no-results message |
-| M10 | FAIL (by hand, D-04 confirmed) | The numbered walk collected 45 of 50. From page 5 the next arrow does nothing (clicked twice, grid unchanged). The API's page 6 holds the four Cordless Drills and the Random Orbit Sander, three of them over $100: unreachable through the UI |
+| M10 | FAIL (by hand, D-04, no longer reproducible) | The numbered walk collected 45 of 50 on Day 19: the UI showed buttons 1 to 5, the next arrow from page 5 did nothing. Later on Day 19 the catalogue changed (total 51, all six page buttons visible, page 6 reachable with an injected test product). DEFECT-04 is recorded with both states; it no longer reproduces on the live site |
 | M11 | PASS | Asserted inside M2, M4, M22: displayed prices equal API prices |
 | M12 | Not run | Deferred to Day 20 morning; hold condition 7 counts it |
 | M13 | PASS | `tests/m7-m13-search-accuracy.spec.ts`: every result contains the term |
@@ -271,4 +271,4 @@ Legend: PASS = ran and passed. FAIL (D-n) = failed, defect report n. XFAIL (D-n)
 | M18, M19, M21 | Not run | By decision (automation choice, Day 18): three, at the hold threshold |
 | S1-S7, C1 | C1 FAIL (by hand) | The search box is empty after a search while the heading shows the term (A8, Q8, risk 16). S1-S7 not run |
 
-**Not-run count: M3, M6, M12 (deferred to Day 20 morning) plus M18, M19, M21 (by decision) = six.** Hold condition 7 fires at more than three, so the release recommendation is **hold** unless M3, M6 and M12 run on Day 20 morning. That is the first task tomorrow, before anything else.
+**Not-run count: M3, M6, M12 (deferred to Day 20 morning) plus M18, M19, M21 (by decision) = six.** Hold condition 7 fires at more than three, so the release recommendation is **hold** unless M3, M6 and M12 run on Day 20 morning. That is the first task tomorrow. Even with all three passing, DEFECT-02 (search misses products whose names contain the term) triggers hold condition 1 on its own. DEFECT-04 (pagination) was observed on Day 19 but is no longer reproducible; it does not independently trigger a hold on the current state of the site.
