@@ -49,6 +49,12 @@ const cases = [
 
 for (const c of cases) {
   test(`M2: sort ${c.id} orders all results across all pages`, async ({ request }) => {
+    // DEFECT-07: when sorted by price ascending, 4 of 64 product ids appear on
+    // two pages each. The API reports total:64 but only 60 unique ids are returned.
+    // This is a pagination-with-sort defect on the shared catalogue (grown to 64
+    // products through injected test data). The test is correct.
+    // Expected: ids unique == total. Source: A11 (Q11), brief R6.
+    if (c.id === "price,asc") test.fail();
     const { products, total, lastPage } = await fetchAll(request, c.id);
 
     // Completeness: every page read, no duplicates, count equals the API total

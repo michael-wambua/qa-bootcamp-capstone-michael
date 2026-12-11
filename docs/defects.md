@@ -85,3 +85,4 @@ Environment for every defect below: desktop Chromium (Playwright 1.65.1, headles
 | DEFECT-04 | Pagination showed 5 of 6 pages on Day 19; five products unreachable | High | No longer reproducible; catalogue changed same day |
 | DEFECT-05 | Missing `q` returns 200, not a validation error | Low | Open, minor |
 | DEFECT-06 | Search box empties after a search | Low | Open, expected result is an assumption (Q8) |
+| DEFECT-07 | Sorting by price,asc produces duplicate product ids across pages | High | Open, confirmed in CI Day 20 (60 unique of 64 total; catalogue grew through injected test data) |
