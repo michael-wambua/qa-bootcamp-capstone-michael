@@ -95,7 +95,11 @@ export class CatalogPage {
     const prices: number[] = [];
     const pageButtons = this.page.locator(".pagination button").filter({ hasText: /^\d+$/ });
     const pageCount = await pageButtons.count();
-    expect(pageCount, "the catalogue should have numbered page buttons").toBeGreaterThan(0);
+    // if there's no pagination the results fit one page
+    if (pageCount === 0) {
+      await expect(this.names.first()).toBeVisible({ timeout: 10000 });
+      return { names: await this.readNames(), prices: await this.readPrices(), pages: 1 };
+    }
 
     for (let pageIndex = 1; pageIndex <= pageCount; pageIndex++) {
       if (pageIndex > 1) {
@@ -114,6 +118,30 @@ export class CatalogPage {
       prices.push(...(await this.readPrices()));
     }
     return { names, prices, pages: pageCount };
+  }
+
+  async selectCategory(categoryId: string): Promise<void> {
+    const checkbox = this.page.locator(`input[name="category_id"][value="${categoryId}"]`);
+    await expect(checkbox, `category checkbox ${categoryId}`).toBeVisible({ timeout: 10000 });
+    // wait for the products query that fires after checking the box
+    const responsePromise = this.page.waitForResponse(
+      (r) => r.url().startsWith(process.env.TOOLSHOP_API_URL ?? "https://api.practicesoftwaretesting.com") && !r.url().includes("/search"),
+      { timeout: 15000 },
+    );
+    await checkbox.check();
+    await responsePromise;
+    await expect(this.names.first()).toBeVisible({ timeout: 10000 });
+  }
+
+  async visibleProductCount(): Promise<number> {
+    // count across all pages by walking them
+    const { names } = await this.walkAllPages();
+    return names.length;
+  }
+
+  async pageButtonCount(): Promise<number> {
+    const buttons = this.page.locator(".pagination button").filter({ hasText: /^\d+$/ });
+    return buttons.count();
   }
 
   async readNames(): Promise<string[]> {

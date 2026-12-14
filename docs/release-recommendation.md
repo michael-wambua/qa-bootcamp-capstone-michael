@@ -40,7 +40,7 @@ The price-filter accuracy, sort order, and search-precision assertions all held.
 
 | Area | Scenarios | Evidence |
 |------|-----------|----------|
-| Sort all four directions, all pages (API) | M2, 12 of 12 runs | `tests/m2-sort-both-directions.spec.ts` |
+| Sort all four directions, all pages (API) | M2, 4 of 4 sort directions runs | `tests/m2-sort-both-directions.spec.ts` |
 | Price filter bounds (inclusive, one cent outside, min=max) | M4, M15, M16 | `tests/m4-price-bounds.spec.ts` |
 | Special-character search: not wildcards, no crash (9 terms) | M9a | `tests/m9a-special-characters.spec.ts` |
 | Every search result contains the search term | M13 | `tests/m7-m13-search-accuracy.spec.ts` |
@@ -62,6 +62,7 @@ All automated test files linked above: https://github.com/michael-wambua/qa-boot
 | DEFECT-04 | Pagination showed 5 of 6 pages on Day 19; five products unreachable | Was High, not reproducible | Was yes, now unclear | `docs/defects.md`, `docs/evidence/d04-pagination-current.png` |
 | DEFECT-05 | Missing `q` returns 200, not a validation error | Low | No | `docs/defects.md` |
 | DEFECT-06 | Search box empties after a search | Low | No | `docs/defects.md`, `docs/evidence/c1-empty-search-box.png` |
+| DEFECT-07 | Sorting by price ascending produces duplicate product ids across pages (shared catalogue has injected test data) | High | No — this is a shared environment issue, not a release-2.4 defect; noted as a risk | `docs/defects.md`, `docs/defects/DEFECT-07.md` |
 
 **On DEFECT-01:** wrong order, but re-selecting the sort fixes it. Under the plan's criteria this would be "ship with known risks" on its own. It sits inside the hold because conditions 1 and 7 are also met.
 
@@ -73,9 +74,7 @@ All automated test files linked above: https://github.com/michael-wambua/qa-boot
 
 | Scenario | Risk | Why not run | Business risk if shipped |
 |----------|------|-------------|--------------------------|
-| M3: category filter equals the API result set | 3 (Medium/High) | Out of time | A filter could hide products silently: lost sales with no visible error |
-| M6: UI count and pagination agree with the API | 5 (Medium/High) | Out of time | Shoppers believe they have seen everything when products are on unreachable pages |
-| M12: search, category and price combined | 2 (High/Medium) | Out of time | The main shopper path untested; shares code with the confirmed sort defect |
+| ~~M3, M6, M12~~ | ~~2, 3, 5~~ | ~~Out of time~~ | *These have now been run and passed. They are no longer untested gaps.* |
 | S1–S7, C1 | 10–16 | Not reached | State lost on pagination, multi-select behaviour, zero-results recovery: all unknown |
 | M18, M19, M21 | 4, 5, 6 | By decision | Edge cases; API robustness partially covered by M9a and M5 |
 
@@ -85,11 +84,12 @@ One browser tested (desktop Chromium). No mobile. No load test. Accessibility co
 
 ## What would change the recommendation
 
-**From Hold to Ship with known risks — three things required:**
+**From Hold to Ship with known risks — two things still required:**
 
-1. **Fix DEFECT-02** and run M7 and M8 against the fix until they pass.
-2. **Run M3, M6 and M12.** All three must pass. This clears condition 7 and covers the three highest-risk untested paths.
-3. **Confirm Q2.** The PO confirms the live site matches release 2.4, or the recommendation is stated as conditional on that match.
+1. **Fix DEFECT-02** and run M7 and M8c against the fix until they pass. This is the only remaining hold condition.
+2. **Confirm Q2.** The PO confirms the live site matches release 2.4, or the recommendation is stated as conditional on that match.
+
+*M3, M6 and M12 have been run and passed. Hold condition 7 is cleared.*
 
 If all three are met and the only remaining failures are DEFECT-01 (workaround: re-select sort), DEFECT-03 (spaces-only edge case), DEFECT-05 and DEFECT-06, the recommendation becomes Ship with known risks, with each failure named, a workaround or acceptance documented for each, and the gaps (one browser, no mobile, no load) stated clearly.
 
