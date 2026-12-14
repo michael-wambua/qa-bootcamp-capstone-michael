@@ -7,9 +7,11 @@
  *
  * Expected result: every result name contains the term, and the displayed
  * prices are non-decreasing.
- * Source: A3 (Q3, unanswered by the PO, so the expected result rests on the
- * assumption) and the brief's sort requirement (R5). Ties are not asserted
- * because the PO left equal prices undecided (A21).
+ * Source: A3 (Q3, unanswered by the PO). The expected result rests on an
+ * assumption. Follow-up question sent to the PO after the sprint:
+ * "Should the selected sort apply automatically to the new search results?"
+ * If the PO answers no (observed behaviour is intended), test.fail() comes
+ * off and DEFECT-01 is closed as by design. Brief R5. Ties not asserted (A21).
  */
 import { test, expect } from "@playwright/test";
 import { CatalogPage } from "../pages/CatalogPage";

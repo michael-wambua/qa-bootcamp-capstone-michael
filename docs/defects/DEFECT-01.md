@@ -30,6 +30,17 @@ Re-selecting the sort after the search restores the correct order: $11.14, $11.4
 - Trace and error context under `test-results/` from each run.
 - Day 18 observation and Day 19 scripted confirmation (prices listed above).
 
+## Follow-up needed: Q3
+
+A3 (the expected result for this defect) is still an assumption because Q3 was not answered by the PO during the sprint. The follow-up question is:
+
+> **Q3 follow-up:** When a sort is already selected and the shopper runs a new search, should the selected sort apply automatically to the new search results, without the shopper needing to re-select it?
+
+If the PO answers **yes**: the behaviour is a defect, this report stands, and M1's `test.fail()` mark and DEFECT-01 remain.
+If the PO answers **no** (the observed behaviour is intended): M1's expected result changes, `test.fail()` comes off, and this report is closed as "by design".
+
+Until this is answered, the expected result in M1 and this report rests on assumption A3.
+
 ## Notes
 
 - The failure is not the search itself: names match, and the count agrees with the API. Only the order is wrong.
